@@ -50,7 +50,13 @@ operations (bind, release, reclaim, dispute) MUST be rejected with -35005
 unless they arrive from the buyer's identity; `escrowClaim` MUST be rejected
 unless it arrives from the bound payee's identity. Note that `payee_id` itself
 is self-reported at this layer — verifiable identity binding is [Layer
-7](07-agent-wallet.md)'s job (e.g. W3C DIDs).
+7](07-agent-wallet.md)'s job (e.g. W3C DIDs). When a party adopts Layer 7,
+the credentials behind its identity — buyer or payee — are held by its wallet
+([Layer 7 §1](07-agent-wallet.md#1-the-wallet)), so in a conforming
+deployment that party's operations go through the wallet. An Escrow Agent
+that serves other roles on the same endpoint SHOULD offer such parties
+credentials that are valid for escrow methods only, so that a wallet can hold
+them without carrying the agent's other traffic.
 
 An Escrow Agent declares the capability like any other ACMP role — the object
 below, carried in whichever envelope the binding in use specifies (see [Layer
