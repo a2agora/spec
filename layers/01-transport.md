@@ -454,7 +454,10 @@ Layer 7 (Agent Wallet & Identity) defines stronger identity mechanisms.
 ACMP defines two authentication mechanisms. To guarantee interoperability,
 every implementation **MUST support Bearer Token** as the baseline; **mTLS is
 OPTIONAL** (MAY). This ensures any two ACMP agents share at least one common
-mechanism.
+mechanism. When [Layer 7](07-agent-wallet.md) is adopted, the credentials for
+calls to an Escrow Agent — the token as well as an mTLS client key — are held
+by the agent's wallet, not by the agent process ([Layer 7
+§1](07-agent-wallet.md#1-the-wallet)).
 
 ### 5.1 Bearer Token (baseline, MUST)
 
@@ -467,8 +470,8 @@ server process as an environment variable at launch.
 Authorization: Bearer acmp_tok_7f8a9b3c...
 ```
 
-Token format and issuance are out of scope for this layer. Layer 7 (Agent
-Wallet) may define token issuance tied to agent identity.
+Token format and issuance are out of scope for this layer; who holds the
+token for calls to an Escrow Agent is set in §5 above.
 
 ### 5.2 Mutual TLS (mTLS, MAY)
 

@@ -29,8 +29,9 @@ are interpreted as in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
 
 The wallet is **operator-controlled middleware**, embeddable in existing agent
 frameworks (LangChain, AutoGen, CrewAI) as a plugin — not a required
-architectural change (RFC-0001 **P5**). It owns three things the agent process
-itself MUST NOT be able to override:
+architectural change (RFC-0001 **P5**). When Layer 7 is adopted, it owns four
+things the agent process itself MUST NOT be able to override (a
+Layer-4-only deployment without Layer 7 remains conforming, P5):
 
 1. **Keys** — the private keys behind the agent's economic identity live in
    the wallet, never in the agent's context or prompt. The agent *requests*
@@ -41,18 +42,59 @@ itself MUST NOT be able to override:
    its operator-defined budget regardless of its own reasoning, and it MUST
    have no interface to raise its own limits.
 3. **The audit log** — append-only, operator-readable (§6.3).
+4. **Escrow-agent credentials** — the wallet opens the connection to the
+   Escrow Agent (it is already the Layer 4 client, §6.5), and the credentials
+   [Layer 1 §5](01-transport.md#5-authentication) defines for it MUST live in
+   the wallet: never in the agent's context, prompt or tool output, and never
+   in the environment of the agent process — its reasoning loop, its tools,
+   and any process they start. The agent MUST NOT be able to send an
+   economic Layer 4 call (`escrowLock`, `escrowBind`, `escrowRelease`,
+   `escrowReclaim`, `escrowClaim`, `escrowDispute`) except through the wallet;
+   `escrowStatus` goes through the wallet too, since it needs the same
+   credentials.
+
+Item 4 covers every credential Layer 1 §5 defines — a bearer token as well as
+an mTLS client key — and credentials an endpoint accepts also for escrow
+calls, even when they are valid for other roles; every call made with these
+credentials then goes through the wallet. An Escrow Agent server that the
+wallet itself launches over stdio is not part of the agent process; Layer 1
+§5.1 hands it the token in its environment. An embedded wallet protects keys
+and escrow-agent credentials only where the agent's tools can read neither
+the wallet's memory and configuration nor the environment of a server the
+wallet launches; for tools that execute code, that means a separate process
+or operating-system user. The operator can rotate or revoke the escrow-agent
+credentials without involving the agent.
 
 Together these bind a probabilistic decision-maker to deterministic rules
 before anything executes: the agent may reason its way to any payment, but
 only payments within fixed, operator-set limits leave the wallet, signed with
-keys it never holds, and every one is recorded. That separation is what the
-Deutsche Bundesbank names as the precondition for agentic payments — turning
-probabilistic decisions into binding, deterministic processes before
+keys it never holds; escrow calls are sent with credentials it never holds;
+and every payment and every changing escrow call is recorded. That separation
+is what the Deutsche Bundesbank names as the precondition for agentic payments
+— turning probabilistic decisions into binding, deterministic processes before
 execution, under clear mandates with documentation and escalation ([Monthly
 Report, September
 2026](https://publikationen.bundesbank.de/publikationen-de/berichte-studien/monatsberichte/monatsbericht-september-2026-1007720?article=agentic-payments-wenn-zahlungen-denken-lernen-1007712)).
 Whether such a mandate also satisfies payment law is open (RFC-0001 §7,
 question 3).
+
+**Failure behaviour: fail-closed.** Because keys and escrow-agent credentials
+sit in the wallet, an unreachable wallet means that the party sends no
+economic Layer 4 call: the agent cannot fall back to acting alone. For policy
+gates that sit beside an agent holding its own credentials, the failure
+posture is a configuration choice — the OWASP GenAI Security Project's [Agent
+Control
+Standard](https://github.com/GenAI-Security-Project/agent-control-standard)
+lets a deployment declare what happens when its Guardian does not answer.
+Fail-closed covers only the calls a party sends itself: the Escrow Agent's
+timers keep running ([Layer 4
+§2](04-escrow-settlement.md#2-escrow-lifecycle)), so during an outage an
+unchallenged claim can auto-release once `challenge_window_ms` has passed, or
+a lock can expire at its `valid_until_ms`. Operators therefore need
+the buyer's wallet available within the challenge window and the payee's
+wallet before the lock's `valid_until_ms`. The guarantee rests on custody in a
+conforming deployment: an Escrow Agent cannot tell whether a valid token was
+presented by the wallet or by an agent that was improperly given one.
 
 The wallet holds **CU credits**; it does not hold private keys to external
 value (fiat, stablecoin). Redemption of CU happens via the settlement layer
@@ -277,13 +319,24 @@ resolves the "how are limits expressed" question: all three forms,
 conjunctive. Denials MUST be visible to the operator (audit log), and the
 agent MUST NOT have any interface to modify limits.
 
+An escrow lock is authorized once per `op_ref` ([Layer
+4](04-escrow-settlement.md) §3): a lock retried after a payment challenge
+(Layer 4 §7.3–§7.4) or after any rejection before a state change is not a
+second spend. The wallet sends the lock itself (§1, item 4) and passes the
+payment a binding carries in `_meta` through to the Escrow Agent unchanged; it
+does not evaluate payments or payment proofs and does not write them to the
+audit log. A direct settlement is limit-checked but not secured by
+escrow-agent credentials; the credentials that pay it lie outside the wallet
+(see the open question on direct-settlement credential custody).
+
 ### 6.3 Audit log
 
-Append-only. Each entry MUST record at least:
+Append-only. Every changing Layer 4 call the wallet sends, the lock
+included, MUST get an entry. Each entry MUST record at least:
 
 `ts_ms`, `kind` (`lock` / `bind` / `release` / `reclaim` / `claim` /
-`payout-received` / `denied`), `amount_cu`, `tier`, `counterparty` (DID or
-alias), `escrow_id`, `task_id`, `op_ref`, `outcome`.
+`dispute` / `payout-received` / `denied`), `amount_cu`, `tier`,
+`counterparty` (DID or alias), `escrow_id`, `task_id`, `op_ref`, `outcome`.
 
 ### 6.4 Payout configuration
 
@@ -323,6 +376,19 @@ the `op_ref` and intent (write-ahead). After a crash, it re-queries
 "how does a wallet recover mid-escrow" question: recovery is a replay, never a
 guess.
 
+### 6.6 Other Layer 4 calls
+
+The wallet forwards the agent's other Layer 4 requests — bind, release,
+reclaim, claim, dispute and status — to the Escrow Agent unchanged apart from
+the escrow-agent credentials (§1, item 4); the signatures §4.1 requires on
+claim and dispute evidence are made with the wallet's keys at the agent's
+request (§1, item 1) before the call is sent. Each changing call gets its
+audit entry (§6.3). The calls in this section get no limit check: a release
+pays out value already authorized at lock time, a claim or reclaim moves value
+toward the wallet, and bind and dispute move no value — bind fixes the
+beneficiary, not the amount. `escrowStatus` changes nothing and needs no
+entry.
+
 ---
 
 ## 7. Error Codes
@@ -347,7 +413,7 @@ providers, Escrow Agents) MAY return them.
 | Identity standard | **W3C DIDs**, chain-free baseline (`did:key` + `did:web` MUST-resolve) | External standard to bind, not reinvent — same pattern as ARD (L5) and x402 (L4). P4-safe. |
 | `provider_id` | **Kept as alias; DID authoritative** | Incremental adoption (P5); no breaking change to Layer 1. |
 | Who signs what | **Envelope + graded duty: MUST on claim/dispute evidence, SHOULD on offers/results** | Non-repudiation exactly where funds move; machine-speed friendly (Ed25519). |
-| Key custody | **Operator-provisioned in the wallet; agent requests signatures, never sees keys; ephemeral `did:key` cannot spend** | Alignment-leak containment; resolves operator-vs-self-generated. |
+| Key and credential custody | **Operator-provisioned in the wallet; agent requests signatures, never sees keys; ephemeral `did:key` cannot spend; escrow-agent credentials held by the wallet, the only Layer 4 client** | Alignment-leak containment; resolves operator-vs-self-generated; closes the path around the spend limits for Layer 4 calls and makes them fail-closed. |
 | Spend limits | **Cap + rate + per-task, AND-combined, enforced outside the reasoning loop** | All three [OPEN] candidates were legitimate; conjunction is strictly safest. |
 | Fleets | **One wallet MAY serve many instances; identity + reputation attach to the wallet's DID** | Reputation must attach to the economic actor, not a process. |
 | Crash recovery | **Write-ahead `op_ref` + idempotent replay + `escrowStatus`** | Falls out of Layer 4 §3 for free. |
@@ -392,6 +458,23 @@ providers, Escrow Agents) MAY return them.
   minimum age before it counts; and liability or a bond, e.g. the staking discussed for
   tiers (RFC-0001 §7, question 2). None of them helps when a legitimate
   operator's device *and* key are taken over together.
+- `[OPEN]` **Audit-log tamper evidence:** §6.3 requires an append-only log
+  but no mechanism that makes a rewrite detectable. Should entries be
+  hash-chained? Precedent: the OWASP Agent Control Standard chains its audit
+  entries with a rolling SHA-256 over the JCS canonicalization of each entry
+  plus the previous hash, and publishes the chain head with every decision
+  ([specification §8.2 and §8.6, tag
+  v0.1.6](https://github.com/GenAI-Security-Project/agent-control-standard/blob/v0.1.6/docs/spec/instrument/specification.md#82-chain-hashing-normative))
+  — the same canonicalization (RFC 8785) that §4 already uses for signatures.
+  Until this is settled, operators who need tamper evidence can provide it
+  outside the protocol, e.g. with write-once (WORM) storage or a signed
+  export of the log.
+- `[OPEN]` **Direct-settlement credential custody:** §6.2 limit-checks a
+  direct settlement (Layer 1 without `escrow_id`), but the protocol does not
+  say how such a payment is made or who holds the credentials that make it.
+  An agent that holds them can pay around its limits — the gap §1, item 4
+  closes for escrow calls. Should the wallet hold these credentials too? That
+  would make it the payment client for every rail it supports.
 
 ---
 
