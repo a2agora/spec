@@ -164,7 +164,9 @@ One wallet MAY serve multiple agent instances. The DID identifies the
 sub-agents of one wallet share its identity, its limits (§6.2) apply
 wallet-wide, and reputation accrues to the shared DID. Operators MAY
 additionally scope limits per instance; instance-level *identity* (sub-DIDs)
-is left `[OPEN]`.
+is left `[OPEN]`. Limits count amounts, not needs, so they do not stop two
+instances from buying the same thing twice (see the open question on
+duplicate spends across fleet instances).
 
 ---
 
@@ -438,6 +440,34 @@ providers, Escrow Agents) MAY return them.
   ID rather than a DID. That supports one identity per economic actor (§2.4)
   but leaves open what counts as an agent instance in a fleet, so it does not
   settle this question.
+- `[OPEN]` **Duplicate spends across fleet instances:** instances that share a
+  wallet (§2.4) can each decide, independently, to buy the same thing. Should
+  the wallet be able to detect two spends for the same need, or is preventing
+  them the operator's orchestration and outside the protocol? Today nothing in
+  the protocol catches such a duplicate: `op_ref` ([Layer
+  4](04-escrow-settlement.md) §3) and `task_id` ([Layer 1](01-transport.md)
+  §3.1.1) guard against repeating one message, but two instances generate two
+  of each, and the limits in §6.2 count amounts, not needs, so both spends
+  pass. On the escrow path an unbound lock could be reclaimed (Layer 4 §4.4),
+  but only if something noticed the duplicate first; from bind onward the
+  buyer is committed unless the provider fails to deliver. A direct settlement
+  is final at once (see also the open question on direct-settlement credential
+  custody). Precedent: in Anthropic's experiments with eight copies of one
+  assistant facing a single irreversible request, such as paying an invoice
+  ([„The political economy of multi-agent
+  governance"](https://www.anthropic.com/research/multi-agent-governance), 9
+  December 2026), Sonnet 5.5 completed the request exactly once in 20% of
+  requests and Opus 5.5 in 87%; Sonnet 5.5's most common failure was
+  completing it twice or more. Ownership rules given to the copies as
+  instructions — an assigned owner, or "whoever claims it first does it" —
+  raised Sonnet 5.5 to 100%. Candidate mechanisms, none sufficient alone: a
+  claim in the wallet keyed on a need identifier the instances share, where
+  the first lock wins — but the instances declare that key themselves, so the
+  check depends on the same reasoning that produces the duplicate instead of
+  sitting outside the reasoning loop as the limits do (§1, item 2); ownership
+  assigned by the operator's orchestration, which may not be a protocol
+  question at all; and limits scoped per instance (§2.4), which bound the
+  damage but do not prevent it.
 - `[OPEN]` **Supply provenance:** how does a buyer tell legitimately operated
   idle capacity (RFC-0001 §2.4) from hardware a third party has compromised?
   The protocol currently controls who may *pay* (§2.3, §6.2), not who may
