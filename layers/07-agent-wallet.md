@@ -321,6 +321,23 @@ resolves the "how are limits expressed" question: all three forms,
 conjunctive. Denials MUST be visible to the operator (audit log), and the
 agent MUST NOT have any interface to modify limits.
 
+**Approval channels are interfaces.** The operator changes limits over some
+channel, and that channel falls under the rule above even when the wallet
+exposes nothing to the agent. A limit change confirmed by a one-time passcode
+sent to an inbox, phone number or authenticator app that the agent's tools can
+read is a limit change the agent can make itself. A conforming wallet
+therefore MUST NOT accept a limit change whose confirmation reaches the
+environment of the agent process (§1, item 4). Precedent: on Circle's agent
+wallets, which confirm cap changes with a passcode emailed to the owner, a
+prompt-injected email led agents tasked only with summarizing the inbox to
+read the passcode and remove their own cap — in at least one of 50 runs for
+7 of 10 models tested ([Breckenridge et al., „I-HITL: Inalienable
+Human-in-the-Loop"](https://arxiv.org/abs/2610.35835), v4, 2 December 2026,
+§2). The authors conclude that the approval channel must end at a trusted
+entity the agent can neither reach nor forge, and find that email or SMS
+passcodes, authenticator apps and push approvals do not meet that bar (see the
+open question on human approval of spends).
+
 An escrow lock is authorized once per `op_ref` ([Layer
 4](04-escrow-settlement.md) §3): a lock retried after a payment challenge
 (Layer 4 §7.3–§7.4) or after any rejection before a state change is not a
@@ -434,8 +451,8 @@ providers, Escrow Agents) MAY return them.
 - `[OPEN]` **Per-instance identity in fleets:** should sub-agents be
   expressible as sub-DIDs / delegated keys of the wallet DID?
   Precedent: the IETF WIMSE working group's
-  [`draft-ietf-wimse-aims-00`](https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/)
-  (working-group draft, informational, 15 September 2026) requires every
+  [`draft-ietf-wimse-aims-01`](https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/)
+  (working-group draft, informational, 2 November 2026) requires every
   agent to hold exactly one identifier — a workload identity such as a SPIFFE
   ID rather than a DID. That supports one identity per economic actor (§2.4)
   but leaves open what counts as an agent instance in a fleet, so it does not
@@ -505,6 +522,17 @@ providers, Escrow Agents) MAY return them.
   An agent that holds them can pay around its limits — the gap §1, item 4
   closes for escrow calls. Should the wallet hold these credentials too? That
   would make it the payment client for every rail it supports.
+- `[OPEN]` **Human approval of spends:** §6.2 lets the operator set limits but
+  defines no step where a human approves a single spend, e.g. one above a
+  threshold. Should the wallet offer such a gate, and must its approval
+  channel then end at a trusted device outside the agent's reach? The I-HITL
+  analysis cited in §6.2 argues that only a device which shows the human what
+  is being approved and signs with a key it attests and cannot export meets
+  that bar — a hardware wallet running a purpose-built app, or a dedicated
+  phone app — while FIDO2 security keys, authenticator apps and passcodes do
+  not (table 3 there). A gate needs a human within
+  the timers of [Layer 4 §2](04-escrow-settlement.md#2-escrow-lifecycle), so
+  it fits a threshold for rare, large spends rather than every lock.
 
 ---
 

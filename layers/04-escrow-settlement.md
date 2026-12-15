@@ -458,9 +458,10 @@ escrow rather than in the middle:
   §6.4](07-agent-wallet.md)). This hop is a plain on-chain transfer, not an
   x402 exchange: every x402 scheme in the [specification
   repository](https://github.com/x402-foundation/x402/tree/main/specs/schemes)
-  (`exact`, `upto`, `batch-settlement`, `auth-capture`) moves value from a
-  client to the resource server it calls, and a payout would need the
-  provider to run an x402 server that charges the agent. Instant settlement
+  (`exact`, `upto`, `batch-settlement`, `auth-capture`, `clearing`, as of
+  December 2026) moves value from a client to the resource server it calls,
+  and a payout would need the provider to run an x402 server that charges the
+  agent. Instant settlement
   *out of* escrow is exactly what the < 500 ms target wants.
 
 In short: **settle in → hold → settle out.** The escrow guarantee lives at the
@@ -511,7 +512,12 @@ targets the Internet-Drafts
 [`draft-httpauth-payment-01`](https://github.com/tempoxyz/mpp-specs/blob/main/specs/core/draft-httpauth-payment-01.md)
 (the core "Payment" scheme) and
 [`draft-payment-transport-mcp-00`](https://github.com/tempoxyz/mpp-specs/blob/main/specs/extensions/transports/draft-payment-transport-mcp-00.md)
-(its JSON-RPC and MCP transport). Both are drafts and may change.
+(its JSON-RPC and MCP transport). Both are drafts and may change. The
+repository edits drafts in place rather than issuing new revisions, so a
+revision number does not identify a fixed text; this binding was checked
+against commit
+[`7904052`](https://github.com/tempoxyz/mpp-specs/tree/79040523362718e3c864c9465b7725e985406e73)
+(8 December 2026).
 
 **MPP covers the funding edge only.** Money in MPP flows from client to
 server: a server charges for a resource, and there is no payer-initiated push
@@ -596,7 +602,15 @@ exchange rates are open at RFC-0001 §5.
 amounts single tasks involve. The cheaper pattern is to fund a **credit
 balance** at the agent (§7.2) over MPP in larger steps and lock against it.
 How an agent sells balance top-ups is agent-specific and outside the §4
-message set — for example an MPP-protected HTTP endpoint of the agent.
+message set — for example an MPP-protected HTTP endpoint of the agent. If that
+endpoint also requires the [Layer 1 §5](01-transport.md#5-authentication)
+bearer token in `Authorization`, its challenge names `Payment-Authorization`
+as the field for the payment credential (core draft, "Interaction with Other
+Authentication Schemes"). x402's `clearing` scheme puts the same pattern on
+chain: the client pre-funds a balance at an operator, the operator confirms
+each payment before the resource is served and later settles the netted
+total on chain, and nothing is held or refunded if delivery fails — a funding
+rail, not an escrow.
 
 **Cards, P4, and finality.** MPP's card path needs no blockchain, so it is a
 second external rail compatible with RFC-0001 P4 (§7.2 remains the mandatory
@@ -654,7 +668,19 @@ above, which only uses `_meta` and an error code.
   a future version standardize an arbitration interface (e.g. a Layer 3
   re-execution audit as neutral arbiter)? x402's `auth-capture` leaves
   arbitration to custom operator contracts (§7.3) — a hook, not an interface
-  ACMP could reference.
+  ACMP could reference. Two precedents point in different directions. The
+  [Agentic Settlement Protocol](https://arxiv.org/abs/2609.02208) (preprint,
+  September 2026, a specification without measurements) ties the challenge
+  window to how fulfilment is verified — none for on-chain verifiable
+  outcomes, about a day for a committed receipt, about three days for a
+  seller attestation, buyer acknowledgement or an arbiter for subjective
+  work — and names an optional arbiter, a contract or a signed off-chain
+  service, without saying how one is chosen; that is close to Layer 3's
+  proof methods feeding §4.5. Daydreams' TaskMarket, built on
+  [ERC-8195](https://taskmarket.dev/protocol), has an optional evaluator
+  extension for disputes but requires that no dispute block the refund to the
+  requester at expiry, and defines no worker claim: a worker whose result is
+  never accepted goes unpaid, the risk §4.5 moves away from the provider.
 - `[OPEN]` Should the agent push state-change notifications
   (`acmp/escrowResolved`?) instead of requiring `escrowStatus` polling?
 - `[OPEN]` CU tier exchange rates — who publishes them and how often do they
