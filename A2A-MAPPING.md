@@ -1,5 +1,6 @@
 ---
 title: "A2A Mapping"
+description: Informative, non-normative comparison of the ACMP Layer 1 transport with the Agent2Agent Protocol (A2A), and the two ways to bind ACMP onto it.
 nav_order: 10
 ---
 

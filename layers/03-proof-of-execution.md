@@ -1,5 +1,6 @@
 ---
 title: "Layer 3 — Proof of Execution"
+description: How a buyer checks that a task ran as agreed without trusting the provider — a pluggable proof envelope, proof methods with honest guarantee levels, and audits.
 nav_order: 5
 ---
 
