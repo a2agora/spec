@@ -1,5 +1,6 @@
 ---
 title: "RFC-0001 — Vision"
+description: The problem ACMP solves, its design principles P1 to P6, the Compute Unit (CU) token, and where the protocol fits in the agent stack.
 nav_order: 2
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "Layer 6 — Negotiation"
+description: How buyer and provider agree on price and terms before a task runs — a machine-speed exchange of offer request, quote and acceptance.
 nav_order: 8
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "Layer 1 — A2A Binding (shallow)"
+description: An additive, shallow Layer 1 binding that carries ACMP messages unchanged inside Agent2Agent (A2A) envelopes; MCP remains the baseline.
 nav_order: 3.5
 ---
 

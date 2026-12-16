@@ -1,5 +1,6 @@
 ---
 title: "Layer 2 — Task Decomposition"
+description: The Task schema and DAG format for decomposing compute tasks into sub-tasks, routing them independently, and reassembling a composed result.
 nav_order: 4
 ---
 

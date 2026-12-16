@@ -1,5 +1,6 @@
 ---
 title: "Layer 4 — Escrow & Settlement"
+description: How CU is locked before a task starts and released on verified completion — the escrow signaling protocol, with value moved by pluggable settlement rails.
 nav_order: 6
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "Layer 5 — Discovery (ARD)"
+description: Discovery is delegated to Agentic Resource Discovery (ARD); ACMP adds the metadata needed for trading, such as indicative price, tier and latency.
 nav_order: 7
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "Layer 7 — Wallet & Identity"
+description: What an agent needs to act as an economic party — a verifiable identity via W3C DIDs and Verifiable Credentials, and a wallet with operator-set spend limits.
 nav_order: 9
 ---
 

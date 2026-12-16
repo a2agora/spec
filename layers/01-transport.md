@@ -1,5 +1,6 @@
 ---
 title: "Layer 1 — Transport & Invocation"
+description: How agents invoke compute tasks on each other and get results back — ACMP as an MCP extension over JSON-RPC 2.0, with idempotency, streaming and auth.
 nav_order: 3
 ---
 
