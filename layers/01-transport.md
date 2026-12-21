@@ -599,6 +599,34 @@ with error code -33004.
   and partially settled — a question owned by [Layer
   4](04-escrow-settlement.md#open-questions), not Layer 1. Left open pending a
   cross-layer design; no wire change is made here.
+- `[OPEN]` **Untrusted counterparty content.** Every task puts a stranger's
+  content in front of an agent — the `input` at the provider, the `output` at
+  the buyer — and either can carry hidden instructions (prompt injection).
+  Should ACMP declare such content untrusted and attach duties to that, or is
+  the defense the agent framework's job and outside the protocol? The question
+  covers every payload and free-text field a counterparty fills, and the
+  discovery metadata of [Layer 5](05-discovery.md) as well. The other layers
+  do not close the gap. A proof ([Layer 3](03-proof-of-execution.md)) speaks
+  at most to execution, not to whether an output is harmless. The wallet
+  ([Layer 7 §1](07-agent-wallet.md#1-the-wallet)) guards budget, keys and
+  escrow credentials, not the other data in the agent's context. And [Layer
+  2](02-task-format.md#input-references) can pass one task's output on as the
+  next task's input (`from_task`), injected instruction included. Two
+  candidates, each with a limit. (1) A rule in the protocol. [Layer 7
+  §6.2](07-agent-wallet.md#62-spend-authorization) has one for approval
+  channels, prompted by a measured injection attack. But "content is data,
+  never instructions" is too blunt here: a task *is* an instruction, and
+  `embedded-challenge` ([Layer 3
+  §3.3](03-proof-of-execution.md#33-embedded-challenge-informative-sketch))
+  relies on the provider following one hidden in the input. (2) Out of scope,
+  since ACMP is "not an agent framework" ([RFC-0001
+  §4](../RFC-0001-vision.md#4-what-a2agora-is-not)). But then the spec has to
+  say so, and today it does not. Precedent for a defense inside the agent: in
+  Meta's [Muse Network](https://muse.ai/blog/how-we-built-muse-network) (21
+  December 2026) the agent that reads the other side's messages can only
+  propose a reply, not send it. But that network links people who approved
+  each other, while ACMP agents trade with strangers, and the post gives no
+  measurements of how well the split works.
 
 ---
 
