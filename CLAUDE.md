@@ -30,6 +30,8 @@ yours.
    undiscoverable. Write them in the house form the existing ones use —
    **Context** (quote the `[OPEN]`, link the layer file), **Your task** (two to
    four concrete angles), **Done =** (what a mergeable answer looks like).
+   Use absolute links (`https://github.com/a2agora/spec/blob/main/…`): GitHub
+   does not resolve relative links in issues.
    The forms in `.github/ISSUE_TEMPLATE/` are for contributions arriving *from
    outside* and are not the shape a maintainer-filed issue takes.
 
