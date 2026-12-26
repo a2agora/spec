@@ -431,9 +431,11 @@ https://<host>/<path>
 
 Example: `https://compute.example.com/acmp/v1`
 
-Discovery of ACMP endpoints is handled by Layer 5 (ARD). An ARD resource
-descriptor includes the MCP endpoint URI and the advertised `acmp` capability
-object.
+Discovery of ACMP endpoints is handled by Layer 5 (ARD). An ARD entry's `url`
+points at the provider's [Server
+Card](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md),
+which carries the MCP endpoint URI; the `acmp` capability object is advertised
+after connecting, through `server/discover` ([§1](#1-mcp-extension-model)).
 
 ### Endpoint Identity
 
