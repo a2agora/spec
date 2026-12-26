@@ -238,13 +238,13 @@ real trust should live — they just draw the line in slightly different places.
 |---|---|---|
 | Capability list | `skills[]` (`id`, `description`, `input_modes`, `output_modes`) | Layer 1 `acmp` capability object (`accepts`, `emits`, `features`) + [Layer 5](layers/05-discovery.md) (ARD binding, `external` status) |
 | Feature flags | `capabilities` (streaming/push/extensions booleans) | Layer 1 `features` map (`output_streaming`, `input_streaming`, `heartbeat_interval_ms`) |
-| Endpoint location | `supported_interfaces[]` (one per transport binding) | Layer 5 ARD resource descriptor (MCP endpoint URI) |
-| Fetch location | `/.well-known/agent-card.json` | No fixed well-known path — delegated entirely to Layer 5/ARD |
+| Endpoint location | `supported_interfaces[]` (one per transport binding) | Layer 5 ARD entry — its `url` points at the Server Card, which carries the MCP endpoint URI |
+| Fetch location | `/.well-known/agent-card.json` | No fixed path for the provider's card — the ARD entry's `url` points at it |
 
 Structurally close: both separate *what an agent can do* (skills / ACMP
-capability tags) from *where to reach it* (interfaces / ARD descriptor). ACMP
-currently has no single well-known-URL convention the way A2A does — that's a
-Layer 5 question, out of this document's scope.
+capability tags) from *where to reach it* (interfaces / ARD entry). Where a
+provider publishes its ARD entry is covered in
+[Layer 5](layers/05-discovery.md) ("Publishing path").
 
 ## Open Questions
 
