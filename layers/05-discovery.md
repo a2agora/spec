@@ -11,7 +11,7 @@ nav_order: 7
 | Layer | 5 |
 | Status | `external` |
 | Working Group | discovery |
-| Substrate | [ARD — Agentic Resource Discovery](https://agenticresourcediscovery.org/spec/) v0.91 (Proposal, 2026-08-26) |
+| Substrate | [ARD — Agentic Resource Discovery](https://agenticresourcediscovery.org/spec/) v1.0 (Release, 2026-12-17) |
 
 ## Scope
 
@@ -24,10 +24,13 @@ ARD defines how agents publish, index, and discover capabilities. ACMP
 consumes ARD as its discovery layer and extends it with an **ACMP binding** —
 additional metadata fields needed for economic interaction.
 
-This binding targets ARD **v0.91**. That revision still has *Proposal* status,
-and ARD notes that the card media types it uses are not yet IANA-registered
-and may change; the binding follows the pinned revision and will be re-pinned
-when ARD moves.
+This binding targets ARD **v1.0** (*Release*, 17 December 2026). The
+specification URL always serves the current revision and the ARD repository
+publishes no tags, so this binding was checked against commit
+[`1a66d2d`](https://github.com/ards-project/ard-spec/tree/1a66d2d88ec772659aacaa36d3fd4584ac512158).
+ARD notes that the card media types it uses are not yet IANA-registered and
+may change (ARD §3.3); the binding follows the pinned revision and will be
+re-pinned when ARD moves.
 
 ## What ARD Provides
 
@@ -35,18 +38,21 @@ when ARD moves.
 - Discovery services crawl and index these manifests
 - AI clients query discovery services using natural language or structured
   search
-- Results include what a resource does, its provider, location, and invocation
-  method
+- Results identify a resource and its type and link to or embed the artifact;
+  a result is not necessarily the complete entry (see "Filtering on ACMP
+  terms" below)
 
 ## What ACMP Adds (the Binding)
 
 ARD answers *"what exists?"* — ACMP needs to also know *"what does it cost?"*.
 The ACMP binding adds terms to an ordinary ARD entry. A provider publishes the
-entry in the `entries` array of `https://{domain}/.well-known/ard.json` (ARD
-§5.1):
+entry in the `entries` array of
+`https://{domain}/.well-known/ai-catalog.json` or
+`https://{domain}/.well-known/ard.json` (ARD §5.1):
 
 ```json
 {
+  "specVersion": "0.9",
   "entries": [
     {
       "@context": [
@@ -56,7 +62,7 @@ entry in the `entries` array of `https://{domain}/.well-known/ard.json` (ARD
           "acmp:price_cu_indicative": { "@type": "@json" }
         }
       ],
-      "identifier": "urn:air:example.com:acmp:openclaw-3",
+      "identifier": "urn:air:example.com:acmp/openclaw-3",
       "displayName": "OpenClaw-3",
       "type": "application/mcp-server-card+json",
       "url": "https://openclaw-3.example.com/mcp/server-card.json",
@@ -82,11 +88,17 @@ entry in the `entries` array of `https://{domain}/.well-known/ard.json` (ARD
 }
 ```
 
-The unprefixed terms are ARD's own (ARD §4.2): `identifier`, `displayName`,
-`type`, and `url` are required, `capabilities` and `representativeQueries` are
-the discovery signals a registry indexes. The `acmp:` terms are the economic
-extension that enables negotiation (Layer 6), escrow (Layer 4), and proof of
-execution (Layer 3).
+`specVersion` names the version of the AI Catalog document format, which
+requires the field — not the ARD version. The AI Catalog revision that ARD
+pins identifies itself as `"0.9"`.
+
+The unprefixed terms are ARD's own (ARD §4.2). An entry MUST carry
+`identifier`, `type`, and exactly one of `url` or `data`, and SHOULD carry
+`displayName` and two to five `representativeQueries`; `capabilities` is
+optional. `representativeQueries` and `capabilities` are the discovery
+signals a registry indexes. The `acmp:` terms are the economic extension
+that enables negotiation (Layer 6), escrow (Layer 4), and proof of execution
+(Layer 3).
 
 **The entry describes the provider's transport card, not an ACMP artifact.**
 `type` is the media type of the card the provider is reached through —
@@ -110,13 +122,14 @@ entry; after connecting, it confirms the extension through `server/discover`
 ([Layer 1 §1](01-transport.md#1-mcp-extension-model)).
 
 **Publishing path.** SEP-2127 has MCP clients find Server Cards through an AI
-Catalog at `/.well-known/ai-catalog.json`, which ARD v0.91 treats as an
-optional predecessor of its own `/.well-known/ard.json`. A provider publishes
-its entry in `ard.json`, which every ARD consumer reads, and MAY list the same
-entry in `ai-catalog.json` as well, so that MCP clients following SEP-2127
-find the server too.
+Catalog at `/.well-known/ai-catalog.json`. ARD uses the same document format
+and requires consumers to resolve both that path and `/.well-known/ard.json`;
+it recommends `ai-catalog.json` to new publishers (ARD §5.1). One document at
+`ai-catalog.json` therefore reaches ARD consumers and MCP clients alike. A
+provider that serves only `ard.json` is still found by ARD consumers, but MCP
+clients following SEP-2127 may miss it.
 
-**The ACMP namespace.** ARD v0.91 treats an entry as a JSON-LD node and admits
+**The ACMP namespace.** ARD treats an entry as a JSON-LD node and admits
 terms from any namespace the entry declares in its `@context` (ARD §4.1).
 ACMP's namespace IRI is `https://a2agora.org/acmp/v0.1#` — the same URI the A2A
 binding uses as its extension identifier, with `#` appended so that terms
@@ -157,10 +170,15 @@ settled by this binding.
 available as filter dimensions, but support for them beyond ARD's standard
 terms is registry-defined, and a registry MAY reject a filter on an
 unsupported term path with `400` (ARD §5.3.1). A buyer therefore cannot rely
-on server-side filtering by `acmp:tier` or price. It can always search on
-ARD's standard terms and apply the `acmp:` terms client-side to the entries
-returned — which is all the binding requires, since the figures only shortlist
-providers for Layer 6.
+on server-side filtering by `acmp:tier` or price. A text search is always
+available, because Search requires `text`; filtering on ARD's standard terms
+is only a SHOULD (ARD §5.3.1). And a buyer cannot rely on finding the `acmp:`
+terms in the results either: a registry MAY omit every term beyond
+`identifier`, `type`, and `url` or `data`, and it MUST carry `version` and
+`updatedAt` where the entry has them (ARD §5.3.2). A buyer that needs the
+omitted terms obtains the complete entry from the publisher — for an ACMP
+entry, from the provider's well-known document. How it gets there from a
+search result is an open question below.
 
 ## Why Not Build Our Own Registry?
 
@@ -186,6 +204,22 @@ Building a competing discovery layer would be:
   ([RFC-0001 §7](../RFC-0001-vision.md), question 2) — its candidate **Assessor**
   role maintains benchmark definitions, and a reference task is one.
 - `[OPEN]` Can the ACMP binding be discovered via ARD itself (meta-discovery)?
+- `[OPEN]` ARD leaves `capabilities` optional (ARD §4.2), but this binding
+  quotes `acmp:price_cu_indicative` per capability tag. Should an ACMP entry
+  be required to carry `capabilities`?
+- `[OPEN]` Can the provider's DID ([Layer 7
+  §2](07-agent-wallet.md#2-agent-identity-w3c-dids)) prove the publisher? A
+  verifying registry rejects an entry whose `<publisher>` domain is not backed
+  by a trust manifest from exactly that domain; a subdomain does not count
+  (ARD §4.5.1). ARD accepts a `did:web` contributor (ARD §4.5.2), but
+  `did:web:compute.example.com` does not back `urn:air:example.com:…`
+  (ARD §4.5.1). Which domain should an ACMP provider use as `<publisher>`,
+  and should the binding ask for such a manifest at all?
+- `[OPEN]` How does a buyer get from a search result to the published entry?
+  A result's `source` names the registry, not the publisher. The publisher's
+  domain is part of the `identifier` only if that follows ARD's `urn:air` form
+  (ARD Appendix C), and ARD defines no operation for retrieving an entry by
+  `identifier` and `version` (ARD §5.3.2).
 
 ## Related
 
@@ -193,7 +227,7 @@ Building a competing discovery layer would be:
   discovery results)
 - [Layer 3 — Proof of Execution](03-proof-of-execution.md) (proof methods
   advertised here)
-- [ARD Specification v0.91](https://agenticresourcediscovery.org/spec/) and its
+- [ARD Specification v1.0](https://agenticresourcediscovery.org/spec/) and its
   [base JSON-LD context](https://agenticresourcediscovery.org/context/v1)
 - [SEP-2127 — MCP Server Cards](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md)
   (the card an MCP provider's entry points at; carries no extension support)
