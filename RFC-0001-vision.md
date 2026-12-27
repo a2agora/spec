@@ -473,8 +473,9 @@ questions we want the community to answer:
 ## 8. How to Contribute
 
 - **Challenge this RFC:** open an issue with label `rfc-0001`
-- **Join a working group:** see [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Draft a layer spec:** copy the layer template in `layers/` and open a PR
+- **Join a working group:** see [CONTRIBUTING](https://github.com/a2agora/spec/blob/main/CONTRIBUTING.md)
+- **Draft a layer spec:** follow the structure of an existing document in
+  `layers/` and open a PR
 
 All perspectives welcome — protocol engineers, economists, security
 researchers, AI framework authors, and regulatory experts.
