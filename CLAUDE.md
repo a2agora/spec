@@ -1,5 +1,9 @@
 # CLAUDE.md — a2agora/spec
 
+@AGENTS.md
+
+The rest of this file is for maintainers.
+
 ## Good first issues — relevance check after refactors
 
 The `good first issue` label is used on issues that point at a specific `[OPEN]`

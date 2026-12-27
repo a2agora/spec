@@ -28,7 +28,8 @@ aux_links:
 aux_links_new_tab: true
 
 exclude:
-  # Maintainer instructions for coding agents, not part of the published spec.
+  # Instructions for coding agents, not part of the published spec.
+  - AGENTS.md
   - CLAUDE.md
   - specs/
   - Gemfile

@@ -22,7 +22,7 @@ The spec is divided into **7 layers**. Each layer has its own document in `layer
 - **Write a comparison.** How does an existing system (Akash, Vast.ai, MCP, Stripe) address a problem in one of the layers? A well-researched comparison issue is extremely valuable.
 - **Draft a schema.** Pick a `[OPEN]` question about a message format or data structure, propose a concrete schema, and open a PR to the relevant layer document.
 - **Review RFC-0001.** The vision document is intentionally incomplete. If something is wrong, missing, or unclear — open an issue with label `rfc-0001`.
-- **Extend the reference SDK.** A Python reference implementation of Layers 1, 2, and 6 — including streaming, heartbeats, and cancellation — lives at [github.com/a2agora/sdk-reference](https://github.com/a2agora/sdk-reference) ([Codeberg mirror](https://codeberg.org/a2agora/sdk-reference)). Additional transports (WebSocket/Streamable HTTP), streaming DAG edges, and a Layer 4 escrow-agent implementation are good entry points for a first PR.
+- **Extend the reference SDK.** A Python reference implementation of Layers 1, 2, 4, and 6 — including streaming, cancellation, and a standalone escrow agent over WebSocket — lives at [github.com/a2agora/sdk-reference](https://github.com/a2agora/sdk-reference) ([Codeberg mirror](https://codeberg.org/a2agora/sdk-reference)). A Streamable HTTP transport, streaming DAG edges, and dispute resolution are good entry points for a first PR.
 
 ## What we're especially looking for
 
@@ -43,6 +43,16 @@ The spec is divided into **7 layers**. Each layer has its own document in `layer
 5. Open a PR referencing the issue.
 
 Spec PRs don't need to be complete — a well-reasoned partial answer to an `[OPEN]` question is mergeable.
+
+## Working with AI agents
+
+ACMP is a protocol for agents, and it is written with their help. Contributions made with an AI agent are welcome on the same terms as any other, plus three rules:
+
+- **A person stands behind it.** Someone has read the contribution before it is posted, can answer questions about it, and decides to submit it. Please don't let an agent open issues or pull requests here unattended.
+- **Say so.** One line in the issue or PR is enough: which tool, and for what.
+- **Check the sources.** Every quoted protocol, paper, or number has been looked up at its origin. Invented references are the fastest way to get a contribution closed.
+
+One well-argued answer to one `[OPEN]` question helps more than ten broad ones. Agents working in this repository will find the details in [AGENTS.md](https://github.com/a2agora/spec/blob/main/AGENTS.md).
 
 ## Conventions
 
