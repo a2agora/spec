@@ -684,6 +684,18 @@ above, which only uses `_meta` and an error code.
   never accepted goes unpaid, the risk §4.5 moves away from the provider.
 - `[OPEN]` Should the agent push state-change notifications
   (`acmp/escrowResolved`?) instead of requiring `escrowStatus` polling?
+  Under the MCP binding, the substrate now has a candidate: the Events
+  extension
+  ([SEP-3415](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/3415-events-extension.md),
+  status *Final*, extension `io.modelcontextprotocol/events`) lets a server
+  offer typed events that a client polls, receives on a stream it opened, or
+  has posted to a signed webhook — the last also reaches a buyer that does not
+  stay connected. An escrow agent could offer its state changes as such an
+  event type instead of ACMP defining a notification of its own. Two caveats:
+  the extension is at the *Beta* stage, where breaking changes remain possible
+  ([SEP-3392](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/3392-extension-lifecycle.md)),
+  and it guarantees neither exactly-once delivery nor ordering across
+  subscriptions, so `escrowStatus` would stay the authoritative answer.
 - `[OPEN]` CU tier exchange rates — who publishes them and how often do they
   update? (Tracked at RFC-0001 §5.)
 - `[OPEN]` **MPP sessions as a two-party lock?** MPP's session intent opens a
