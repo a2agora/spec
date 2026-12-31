@@ -677,7 +677,10 @@ above, which only uses `_meta` and an error code.
   seller attestation, buyer acknowledgement or an arbiter for subjective
   work — and names an optional arbiter, a contract or a signed off-chain
   service, without saying how one is chosen; that is close to Layer 3's
-  proof methods feeding §4.5. Daydreams' TaskMarket, built on
+  proof methods feeding §4.5. Unlike §4.5, ASP pays the seller at capture
+  for a committed receipt or a seller attestation; the window then only
+  allows a refund, drawn from the seller's funds and, as a last resort,
+  from the operator's pool. Daydreams' TaskMarket, built on
   [ERC-8195](https://taskmarket.dev/protocol), has an optional evaluator
   extension for disputes but requires that no dispute block the refund to the
   requester at expiry, and defines no worker claim: a worker whose result is
