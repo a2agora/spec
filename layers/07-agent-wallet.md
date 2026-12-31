@@ -514,6 +514,10 @@ providers, Escrow Agents) MAY return them.
   ([specification §8.2 and §8.6, tag
   v0.1.6](https://github.com/GenAI-Security-Project/agent-control-standard/blob/v0.1.6/docs/spec/instrument/specification.md#82-chain-hashing-normative))
   — the same canonicalization (RFC 8785) that §4 already uses for signatures.
+  A second precedent: the IETF WIMSE working group's
+  [`draft-ietf-wimse-aims-01`](https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/)
+  (§11, 2 November 2026) requires audit records to be tamper-evident, without
+  prescribing a mechanism.
   Until this is settled, operators who need tamper evidence can provide it
   outside the protocol, e.g. with write-once (WORM) storage or a signed
   export of the log.
@@ -533,7 +537,13 @@ providers, Escrow Agents) MAY return them.
   phone app — while FIDO2 security keys, authenticator apps and passcodes do
   not (table 3 there). A gate needs a human within
   the timers of [Layer 4 §2](04-escrow-settlement.md#2-escrow-lifecycle), so
-  it fits a threshold for rare, large spends rather than every lock.
+  it fits a threshold for rare, large spends rather than every lock. A second
+  precedent: the WIMSE draft cited above (§10.8) holds that a confirmation
+  given to the agent during task execution is not by itself an authorization;
+  it has to be bound to a verifiable grant from the authorization server. That
+  supports a channel outside the agent, but not the stricter device
+  requirement: the draft's own example is a push notification to an
+  authenticator app, which falls short of the I-HITL bar.
 
 ---
 
